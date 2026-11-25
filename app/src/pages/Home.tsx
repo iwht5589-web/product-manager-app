@@ -9,6 +9,7 @@ import {
   Coins,
   Package,
   ChevronRight,
+  LayoutDashboard,
 } from 'lucide-react'
 import { useAppData } from '@/hooks/useAppData'
 import { computeAll, fmtNumber, fmtPercent, marginRate } from '@/lib/calc'
@@ -25,14 +26,14 @@ interface StatCardProps {
 
 function StatCard({ icon: Icon, label, value, tone = 'default' }: StatCardProps) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
       <div className="flex items-center gap-2">
         <span
           className={cn(
             'flex h-8 w-8 items-center justify-center rounded-lg',
             tone === 'amber' && 'bg-amber-100 text-amber-600',
             tone === 'green' && 'bg-emerald-100 text-emerald-600',
-            tone === 'default' && 'bg-slate-100 text-slate-600',
+            tone === 'default' && 'bg-indigo-100 text-indigo-600',
           )}
         >
           <Icon className="h-4 w-4" />
@@ -77,7 +78,12 @@ export default function Home() {
   return (
     <div>
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-slate-800">首页总览</h2>
+        <h2 className="flex items-center gap-2.5 whitespace-nowrap text-2xl font-bold text-slate-800">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 text-white shadow-md shadow-indigo-500/25">
+            <LayoutDashboard className="h-5 w-5" />
+          </span>
+          首页总览
+        </h2>
         <CopyImageButton
           sections={[
             { label: '统计卡片', ref: statsRef },

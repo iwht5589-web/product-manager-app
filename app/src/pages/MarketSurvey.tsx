@@ -268,7 +268,12 @@ export default function MarketSurvey() {
   return (
     <div>
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-slate-800">市调</h2>
+        <h2 className="flex items-center gap-2.5 whitespace-nowrap text-2xl font-bold text-slate-800">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 text-white shadow-md shadow-indigo-500/25">
+            <Store className="h-5 w-5" />
+          </span>
+          市调
+        </h2>
         <div className="flex items-center gap-2">
           <CopyImageButton
             sections={[{ label: '市调列表', ref: contentRef }]}
