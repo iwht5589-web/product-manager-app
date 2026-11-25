@@ -28,6 +28,7 @@ export interface SubmissionFormValues {
   costPrice: string
   salePrice: string
   quantity: string
+  boxSpec: string
   unitPrice: string
   supplier: string
   image: string
@@ -49,6 +50,7 @@ function fromSubmission(s: Submission): SubmissionFormValues {
     costPrice: String(s.costPrice),
     salePrice: String(s.salePrice),
     quantity: s.quantity === null || s.quantity === undefined ? '' : String(s.quantity),
+    boxSpec: s.boxSpec === null || s.boxSpec === undefined ? '' : String(s.boxSpec),
     unitPrice: s.unitPrice === undefined || s.unitPrice === null ? '' : String(s.unitPrice),
     supplier: s.supplier,
     image: s.image,
@@ -63,6 +65,7 @@ const EMPTY: SubmissionFormValues = {
   costPrice: '',
   salePrice: '',
   quantity: '',
+  boxSpec: '',
   unitPrice: '',
   supplier: '',
   image: '',
@@ -119,6 +122,8 @@ export default function SubmissionFormDialog({ open, onOpenChange, initial, onSu
       e.salePrice = '请输入有效售价'
     if (form.quantity.trim() === '' || !Number.isFinite(Number(form.quantity)))
       e.quantity = '请输入有效购买数量'
+    if (form.boxSpec.trim() !== '' && (!Number.isFinite(Number(form.boxSpec)) || Number(form.boxSpec) <= 0))
+      e.boxSpec = '箱规需为正数，可留空'
     if (form.unitPrice.trim() === '' || !Number.isFinite(Number(form.unitPrice)))
       e.unitPrice = '请输入有效单价'
     setErrors(e)
@@ -316,11 +321,28 @@ export default function SubmissionFormDialog({ open, onOpenChange, initial, onSu
 
           <div className="grid grid-cols-2 gap-3">
             <div>
+              <Label htmlFor="sb-boxspec">箱规（件/箱）</Label>
+              <Input
+                id="sb-boxspec"
+                className="mt-1.5"
+                type="number"
+                min="0"
+                step="1"
+                value={form.boxSpec}
+                onChange={(e) => set('boxSpec', e.target.value)}
+                placeholder="选填，如 24"
+              />
+              {errors.boxSpec && <p className="mt-1 text-xs text-red-500">{errors.boxSpec}</p>}
+            </div>
+            <div>
               <Label>毛利率（自动）</Label>
               <div className="mt-1.5 flex h-9 items-center rounded-md border border-slate-200 bg-slate-50 px-3 font-mono text-sm text-slate-600">
                 {marginPreview === null ? '—' : fmtPercent(marginPreview)}
               </div>
             </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
             <div>
               <Label htmlFor="sb-supplier">供应商</Label>
               <Input
@@ -331,9 +353,6 @@ export default function SubmissionFormDialog({ open, onOpenChange, initial, onSu
                 placeholder="供应商名称"
               />
             </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
             <div>
               <Label htmlFor="sb-time">提报时间</Label>
               <Input
@@ -344,6 +363,9 @@ export default function SubmissionFormDialog({ open, onOpenChange, initial, onSu
                 onChange={(e) => set('submitTime', e.target.value)}
               />
             </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
             <div>
               <Label>最终状态</Label>
               <Select value={form.status} onValueChange={(v) => set('status', v as SubmissionStatus)}>

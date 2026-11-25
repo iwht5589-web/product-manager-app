@@ -145,6 +145,7 @@ export default function Submissions() {
       costPrice: Number(v.costPrice),
       salePrice: Number(v.salePrice),
       quantity: Number(v.quantity),
+      boxSpec: v.boxSpec.trim() === '' ? null : Number(v.boxSpec),
       unitPrice: Number(v.unitPrice),
       supplier: v.supplier.trim(),
       image: v.image,
@@ -246,29 +247,29 @@ export default function Submissions() {
             </p>
           </div>
         ) : (
-          <div className="mt-5 grid grid-cols-1 gap-4 xl:grid-cols-2">
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {list.map((s) => (
               <div
                 key={s.id}
-                className="flex gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-md"
+                className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md"
               >
-                {/* 产品图片 / 占位图 */}
+                {/* 产品图片：顶部通栏展示 */}
                 {s.image ? (
                   <img
                     src={s.image}
                     alt={s.name}
-                    className="h-24 w-24 shrink-0 rounded-lg border border-slate-100 object-cover"
+                    className="h-44 w-full border-b border-slate-100 object-cover"
                   />
                 ) : (
-                  <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-lg bg-slate-100">
-                    <Package className="h-8 w-8 text-slate-300" />
+                  <div className="flex h-44 w-full items-center justify-center border-b border-slate-100 bg-slate-100">
+                    <Package className="h-12 w-12 text-slate-300" />
                   </div>
                 )}
 
                 {/* 信息区 */}
-                <div className="min-w-0 flex-1">
+                <div className="p-4">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="min-w-24 flex-1 truncate text-base font-semibold text-slate-800">
+                    <h3 className="min-w-0 flex-1 truncate text-base font-semibold text-slate-800">
                       {s.name}
                     </h3>
                     {s.category && (
@@ -284,38 +285,18 @@ export default function Submissions() {
                         })
                       }
                     />
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="shrink-0"
-                      title="编辑"
-                      onClick={() => {
-                        setEditing(s)
-                        setDialogOpen(true)
-                      }}
-                    >
-                      <Pencil className="mr-1 h-3.5 w-3.5" />
-                      编辑
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="shrink-0 text-red-500 hover:bg-red-50 hover:text-red-600"
-                      title="删除"
-                      onClick={() => setDeleting(s)}
-                    >
-                      <Trash2 className="mr-1 h-3.5 w-3.5" />
-                      删除
-                    </Button>
                   </div>
-                  <p className="mt-1 truncate text-sm text-slate-500">
+                  <p className="mt-1.5 truncate text-sm text-slate-500">
                     供应商：{s.supplier || '—'}
                   </p>
-                  <p className="mt-1 flex flex-wrap gap-x-3 font-mono text-sm text-slate-600">
+                  <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-sm text-slate-600">
                     <span className="whitespace-nowrap">进价 ¥{s.costPrice.toFixed(2)}</span>
                     <span className="whitespace-nowrap">售价 ¥{s.salePrice.toFixed(2)}</span>
                     <span className="whitespace-nowrap">
                       数量 {s.quantity === null ? '—' : s.quantity}
+                    </span>
+                    <span className="whitespace-nowrap">
+                      箱规 {s.boxSpec == null ? '—' : `${s.boxSpec} 件/箱`}
                     </span>
                     <span className="whitespace-nowrap">
                       单价 {s.unitPrice == null ? '—' : `¥${s.unitPrice.toFixed(2)}`}
@@ -325,7 +306,33 @@ export default function Submissions() {
                       {s.unitPrice == null ? '—' : fmtPercent(marginRate(s.costPrice, s.unitPrice))}
                     </span>
                   </p>
-                  <p className="mt-1 text-xs text-slate-400">提报时间：{s.submitTime}</p>
+                  <div className="mt-2 flex items-center justify-between">
+                    <p className="text-xs text-slate-400">提报时间：{s.submitTime}</p>
+                    <div className="flex shrink-0">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        title="编辑"
+                        onClick={() => {
+                          setEditing(s)
+                          setDialogOpen(true)
+                        }}
+                      >
+                        <Pencil className="mr-1 h-3.5 w-3.5" />
+                        编辑
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-red-500 hover:bg-red-50 hover:text-red-600"
+                        title="删除"
+                        onClick={() => setDeleting(s)}
+                      >
+                        <Trash2 className="mr-1 h-3.5 w-3.5" />
+                        删除
+                      </Button>
+                    </div>
+                  </div>
                 </div>
               </div>
             ))}
