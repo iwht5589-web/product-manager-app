@@ -128,7 +128,7 @@ export default function ProductData() {
   const groups = useMemo(() => {
     const map = new Map<string, { name: string; storeName: string; records: ProductData[] }>()
     for (const p of filtered) {
-      const key = `${p.name}${p.storeName}`
+      const key = `${p.name}${p.storeName}`
       const g = map.get(key) ?? { name: p.name, storeName: p.storeName, records: [] }
       g.records.push(p)
       map.set(key, g)
@@ -302,7 +302,12 @@ export default function ProductData() {
     <div>
       {/* 顶部：标题 + 新增按钮 */}
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-slate-800">产品数据</h2>
+        <h2 className="flex items-center gap-2.5 whitespace-nowrap text-2xl font-bold text-slate-800">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 text-white shadow-md shadow-indigo-500/25">
+            <Table2 className="h-5 w-5" />
+          </span>
+          产品数据
+        </h2>
         <div className="flex items-center gap-2">
           <CopyImageButton
             sections={[{ label: '数据表格', ref: contentRef }]}
