@@ -49,6 +49,8 @@ export function qsd(daily: number | null, salePrice: number): number | null {
 }
 
 export function turnover(boxSpec: number, daily: number | null, salePrice: number): number | null {
+  // 箱规缺失/为 0 时视为未知，避免把周转算成 0
+  if (!Number.isFinite(boxSpec) || boxSpec <= 0) return null
   const q = qsd(daily, salePrice)
   if (q === null || q === 0) return null
   return safe(boxSpec / q)

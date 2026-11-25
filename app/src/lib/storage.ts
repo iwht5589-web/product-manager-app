@@ -16,6 +16,12 @@ export function load<T>(key: string, fallback: T): T {
   }
 }
 
+/** 读取数组型数据；数据损坏或不是数组时返回空数组，避免启动白屏 */
+export function loadArray<T>(key: string): T[] {
+  const value = load<unknown>(key, [])
+  return Array.isArray(value) ? (value as T[]) : []
+}
+
 export function save<T>(key: string, value: T): void {
   try {
     localStorage.setItem(key, JSON.stringify(value))

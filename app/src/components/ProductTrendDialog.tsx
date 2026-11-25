@@ -16,16 +16,22 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 interface Props {
   /** 产品名称，null 时关闭 */
   productName: string | null
+  /** 门店名称；传入时只展示该门店的记录 */
+  storeName?: string | null
   records: ProductData[]
   onOpenChange: (open: boolean) => void
 }
 
 /** 阶段变化趋势图：展示同一产品各时间段的日均销售额 / 毛利率 / 周转变化（PRD v1.2 Q2-B） */
-export default function ProductTrendDialog({ productName, records, onOpenChange }: Props) {
+export default function ProductTrendDialog({ productName, storeName, records, onOpenChange }: Props) {
   const data = useMemo(() => {
     if (!productName) return []
     return records
-      .filter((p) => p.name === productName)
+      .filter(
+        (p) =>
+          p.name === productName &&
+          (storeName === undefined || storeName === null || p.storeName === storeName),
+      )
       .sort((a, b) => a.startDate.localeCompare(b.startDate))
       .map((p) => {
         const c = computeAll(p)
@@ -39,13 +45,16 @@ export default function ProductTrendDialog({ productName, records, onOpenChange 
           storeCount: p.storeCount,
         }
       })
-  }, [productName, records])
+  }, [productName, storeName, records])
 
   return (
     <Dialog open={!!productName} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>阶段变化趋势 ｜ {productName}</DialogTitle>
+          <DialogTitle>
+            阶段变化趋势 ｜ {productName}
+            {storeName ? ` ｜ ${storeName}` : ''}
+          </DialogTitle>
         </DialogHeader>
 
         {data.length === 0 ? (

@@ -116,7 +116,7 @@ export default function ProductData() {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<ProductData | null>(null)
   const [deleting, setDeleting] = useState<ProductData | null>(null)
-  const [trendProduct, setTrendProduct] = useState<string | null>(null)
+  const [trendTarget, setTrendTarget] = useState<{ name: string; storeName: string } | null>(null)
   const contentRef = useRef<HTMLDivElement>(null)
 
   const filtered = useMemo(() => {
@@ -128,7 +128,7 @@ export default function ProductData() {
   const groups = useMemo(() => {
     const map = new Map<string, { name: string; storeName: string; records: ProductData[] }>()
     for (const p of filtered) {
-      const key = `${p.name}${p.storeName}`
+      const key = JSON.stringify([p.name, p.storeName])
       const g = map.get(key) ?? { name: p.name, storeName: p.storeName, records: [] }
       g.records.push(p)
       map.set(key, g)
@@ -200,7 +200,7 @@ export default function ProductData() {
           {showName && (
             <button
               type="button"
-              onClick={() => setTrendProduct(p.name)}
+              onClick={() => setTrendTarget({ name: p.name, storeName: p.storeName })}
               title="查看阶段变化趋势"
               className="block w-full truncate text-left font-medium text-slate-800 underline decoration-slate-300 underline-offset-4 hover:text-slate-900 hover:decoration-slate-500"
             >
@@ -373,7 +373,7 @@ export default function ProductData() {
                     <td colSpan={COLUMNS.length} className="px-4 py-2">
                       <button
                         type="button"
-                        onClick={() => setTrendProduct(name)}
+                        onClick={() => setTrendTarget({ name, storeName })}
                         className="inline-flex items-center gap-2 font-semibold text-slate-700 hover:text-slate-900"
                       >
                         <LineChartIcon className="h-4 w-4 text-slate-400" />
@@ -409,9 +409,10 @@ export default function ProductData() {
 
       {/* 阶段变化趋势图 */}
       <ProductTrendDialog
-        productName={trendProduct}
+        productName={trendTarget?.name ?? null}
+        storeName={trendTarget?.storeName}
         records={productData}
-        onOpenChange={(open) => !open && setTrendProduct(null)}
+        onOpenChange={(open) => !open && setTrendTarget(null)}
       />
 
       {/* 删除二次确认 */}

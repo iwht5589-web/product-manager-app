@@ -1,4 +1,4 @@
-/** 市调模块固定渠道结构（PRD v1.3，渠道不变，按用户提供的市调表预置；v2.0 社区渠道新增快乐猴、KA/LKA 移除折扣牛(睿海中心)） */
+/** 市调模块固定渠道结构（PRD v1.3，渠道不变，按用户提供的市调表预置） */
 
 export interface ChannelGroup {
   name: string

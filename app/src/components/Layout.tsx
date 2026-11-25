@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router'
 import { LayoutDashboard, ClipboardList, Table2, Store, HardDrive, Bot } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import BackupPanel from '@/components/BackupPanel'
 
 const NAV_ITEMS = [
   { to: '/', label: '首页总览', icon: LayoutDashboard, end: true },
@@ -42,11 +43,12 @@ export default function Layout() {
             </NavLink>
           ))}
         </nav>
-        <div className="border-t border-slate-700/60 px-5 py-4">
-          <p className="flex items-center gap-2 text-xs text-slate-400">
+        <div className="space-y-2.5 border-t border-slate-700/60 px-3 py-4">
+          <p className="flex items-center gap-2 px-2 text-xs text-slate-400">
             <HardDrive className="h-3.5 w-3.5" />
             数据保存在本机
           </p>
+          <BackupPanel />
         </div>
       </aside>
 

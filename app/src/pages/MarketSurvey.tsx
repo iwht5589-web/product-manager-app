@@ -57,7 +57,16 @@ function EditableCell({
       inputMode={numeric ? 'decimal' : undefined}
       onChange={(e) => setText(e.target.value)}
       onBlur={() => {
-        if (text !== value) onCommit(text.trim())
+        const next = text.trim()
+        if (next === value) return
+        if (numeric && next !== '') {
+          const n = Number(next)
+          if (!Number.isFinite(n) || n < 0) {
+            setText(value)
+            return
+          }
+        }
+        onCommit(next)
       }}
     />
   )

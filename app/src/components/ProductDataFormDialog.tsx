@@ -159,19 +159,41 @@ export default function ProductDataFormDialog({ open, onOpenChange, initial, onS
   const validate = (): boolean => {
     const e: Record<string, string> = {}
     if (!shared.name.trim()) e.name = '请输入产品名称'
-    const numCheck = (key: keyof SharedFields, msg: string) => {
-      if (shared[key].trim() === '' || !Number.isFinite(Number(shared[key]))) e[key] = msg
+    const numCheck = (
+      key: keyof SharedFields,
+      msg: string,
+      opts: { min?: number; integer?: boolean; positive?: boolean } = {},
+    ) => {
+      const raw = shared[key].trim()
+      const n = Number(raw)
+      if (raw === '' || !Number.isFinite(n)) {
+        e[key] = msg
+        return
+      }
+      if (opts.positive && n <= 0) {
+        e[key] = msg
+        return
+      }
+      if (opts.min !== undefined && n < opts.min) {
+        e[key] = msg
+        return
+      }
+      if (opts.integer && !Number.isInteger(n)) e[key] = msg
     }
-    numCheck('costPrice', '请输入有效进价')
-    numCheck('salePrice', '请输入有效售价')
-    numCheck('boxSpec', '请输入有效箱规')
-    numCheck('storeCount', '请输入有效门店数量')
+    numCheck('costPrice', '进价不能为负数', { min: 0 })
+    numCheck('salePrice', '售价不能为负数', { min: 0 })
+    numCheck('boxSpec', '箱规必须大于 0', { positive: true })
+    numCheck('storeCount', '门店数量必须为大于 0 的整数', { min: 1, integer: true })
 
     periods.forEach((p, i) => {
       const anyFilled = p.startDate || p.endDate || p.totalSales.trim() !== ''
       if (i === 0 || anyFilled) {
         if (!p.startDate || !p.endDate || p.totalSales.trim() === '' || !Number.isFinite(Number(p.totalSales))) {
           e[`p${i}`] = '请完整填写该时间段（开始、结束、销售额）'
+          return
+        }
+        if (Number(p.totalSales) < 0) {
+          e[`p${i}`] = '销售额不能为负数'
           return
         }
         if (p.endDate < p.startDate) e[`p${i}`] = '结束时间不能早于开始时间'

@@ -1,11 +1,15 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { ChannelEntry, MarketSurvey, ProductData, Submission } from '@/types'
-import { STORAGE_KEYS, load, save, uuid } from '@/lib/storage'
+import { STORAGE_KEYS, loadArray, save, uuid } from '@/lib/storage'
+import { mergeById, type BackupData, type ImportResult } from '@/lib/backup'
+import { normalizeProductData, normalizeSubmission, normalizeSurvey } from '@/lib/normalize'
 
 interface AppDataContextValue {
   submissions: Submission[]
   productData: ProductData[]
   surveys: MarketSurvey[]
+  /** 导入备份：merge 只添加本机没有的记录（同 id 保留本机），overwrite 完全替换 */
+  importData: (data: BackupData, mode: 'merge' | 'overwrite') => ImportResult
   addSubmission: (d: Omit<Submission, 'id'>) => Submission
   updateSubmission: (id: string, patch: Partial<Omit<Submission, 'id'>>) => void
   removeSubmission: (id: string) => void
@@ -24,31 +28,15 @@ const AppDataContext = createContext<AppDataContextValue | null>(null)
 export function AppDataProvider({ children }: { children: ReactNode }) {
   const [submissions, setSubmissions] = useState<Submission[]>(() =>
     // v1.3 → v1.4 迁移：补充品类/购买数量字段；v1.6 → v1.7 迁移：补充箱规字段
-    load<Submission[]>(STORAGE_KEYS.submissions, []).map((s) => ({
-      ...s,
-      category: s.category ?? '',
-      quantity: s.quantity ?? null,
-      boxSpec: s.boxSpec ?? null,
-    })),
+    loadArray<Submission>(STORAGE_KEYS.submissions).map(normalizeSubmission),
   )
-  const [productData, setProductData] = useState<ProductData[]>(() => {
-    const raw = load<ProductData[]>(STORAGE_KEYS.productData, [])
+  const [productData, setProductData] = useState<ProductData[]>(() =>
     // v1.1 → v1.2 迁移：旧记录的 date/dailySales 转换为时间段结构
     // v1.3 → v1.4 迁移：补充门店名称字段
-    return raw.map((p) => {
-      const legacy = p as ProductData & { date?: string; dailySales?: number }
-      return {
-        ...p,
-        startDate: legacy.startDate ?? legacy.date ?? '',
-        endDate: legacy.endDate ?? legacy.date ?? '',
-        totalSales: legacy.totalSales ?? legacy.dailySales ?? 0,
-        storeCount: legacy.storeCount ?? 1,
-        storeName: legacy.storeName ?? '',
-      }
-    })
-  })
+    loadArray<ProductData>(STORAGE_KEYS.productData).map(normalizeProductData),
+  )
   const [surveys, setSurveys] = useState<MarketSurvey[]>(() =>
-    load<MarketSurvey[]>(STORAGE_KEYS.surveys, []),
+    loadArray<MarketSurvey>(STORAGE_KEYS.surveys).map(normalizeSurvey),
   )
 
   // 每次变更立即自动落盘（PRD §3.5）
@@ -66,6 +54,27 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     submissions,
     productData,
     surveys,
+    importData(data, mode) {
+      if (mode === 'overwrite') {
+        setSubmissions(data.submissions)
+        setProductData(data.productData)
+        setSurveys(data.surveys)
+        return {
+          added: data.submissions.length + data.productData.length + data.surveys.length,
+          skipped: 0,
+        }
+      }
+      const s = mergeById(submissions, data.submissions)
+      const p = mergeById(productData, data.productData)
+      const v = mergeById(surveys, data.surveys)
+      setSubmissions(s.list)
+      setProductData(p.list)
+      setSurveys(v.list)
+      return {
+        added: s.added.length + p.added.length + v.added.length,
+        skipped: s.skipped + p.skipped + v.skipped,
+      }
+    },
     addSubmission(d) {
       const item: Submission = { ...d, id: uuid() }
       setSubmissions((prev) => [item, ...prev])

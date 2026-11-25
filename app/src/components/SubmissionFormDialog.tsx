@@ -116,16 +116,38 @@ export default function SubmissionFormDialog({ open, onOpenChange, initial, onSu
   const validate = (): boolean => {
     const e: Record<string, string> = {}
     if (!form.name.trim()) e.name = '请输入产品名称'
-    if (form.costPrice.trim() === '' || !Number.isFinite(Number(form.costPrice)))
+
+    const costPrice = Number(form.costPrice)
+    if (form.costPrice.trim() === '' || !Number.isFinite(costPrice)) {
       e.costPrice = '请输入有效进价'
-    if (form.salePrice.trim() === '' || !Number.isFinite(Number(form.salePrice)))
+    } else if (costPrice < 0) {
+      e.costPrice = '进价不能为负数'
+    }
+
+    const salePrice = Number(form.salePrice)
+    if (form.salePrice.trim() === '' || !Number.isFinite(salePrice)) {
       e.salePrice = '请输入有效售价'
-    if (form.quantity.trim() === '' || !Number.isFinite(Number(form.quantity)))
+    } else if (salePrice < 0) {
+      e.salePrice = '售价不能为负数'
+    }
+
+    const quantity = Number(form.quantity)
+    if (form.quantity.trim() === '' || !Number.isFinite(quantity)) {
       e.quantity = '请输入有效购买数量'
+    } else if (!Number.isInteger(quantity) || quantity <= 0) {
+      e.quantity = '购买数量必须为大于 0 的整数'
+    }
+
     if (form.boxSpec.trim() !== '' && (!Number.isFinite(Number(form.boxSpec)) || Number(form.boxSpec) <= 0))
       e.boxSpec = '箱规需为正数，可留空'
-    if (form.unitPrice.trim() === '' || !Number.isFinite(Number(form.unitPrice)))
+
+    const unitPrice = Number(form.unitPrice)
+    if (form.unitPrice.trim() === '' || !Number.isFinite(unitPrice)) {
       e.unitPrice = '请输入有效单价'
+    } else if (unitPrice < 0) {
+      e.unitPrice = '单价不能为负数'
+    }
+
     setErrors(e)
     return Object.keys(e).length === 0
   }

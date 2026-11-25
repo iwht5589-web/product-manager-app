@@ -52,8 +52,12 @@ export default function SurveyFormDialog({ open, onOpenChange, initial, onSubmit
     if (!form.name.trim()) e.name = '请输入市调商品名称'
     if (form.specWeight.trim() === '' || !Number.isFinite(Number(form.specWeight)) || Number(form.specWeight) <= 0)
       e.specWeight = '请输入有效规格（克）'
-    if (form.price.trim() === '' || !Number.isFinite(Number(form.price)))
+    const price = Number(form.price)
+    if (form.price.trim() === '' || !Number.isFinite(price)) {
       e.price = '请输入有效价格'
+    } else if (price < 0) {
+      e.price = '价格不能为负数'
+    }
     setErrors(e)
     if (Object.keys(e).length > 0) return
     onSubmit(form)
