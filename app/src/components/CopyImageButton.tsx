@@ -1,6 +1,6 @@
 import { useState, type RefObject } from 'react'
-import { ImageDown, Check } from 'lucide-react'
-import { copyElementAsImage } from '@/lib/copyImage'
+import { ImageDown, Check, ClipboardCopy } from 'lucide-react'
+import { copyElementAsImage, copyElementAsText } from '@/lib/copyImage'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -18,18 +18,18 @@ export interface CopySection {
 }
 
 interface Props {
-  /** 可选择的模块列表；只有 1 个时点击直接复制 */
+  /** 可选择的模块列表 */
   sections: CopySection[]
   /** 下载降级时的文件名前缀 */
   filename: string
 }
 
-/** 「复制图片」按钮：弹出模块选择框，把选中的页面模块生成 PNG 复制到剪贴板（PRD v1.5） */
+/** 「复制图片」按钮：弹出模块选择框，每个模块可选「图片」或「文字」两种复制格式（PRD v1.5，v2.0 增加文字复制） */
 export default function CopyImageButton({ sections, filename }: Props) {
   const [state, setState] = useState<'idle' | 'working' | 'done'>('idle')
   const [pickerOpen, setPickerOpen] = useState(false)
 
-  const doCopy = async (section: CopySection) => {
+  const doCopyImage = async (section: CopySection) => {
     const el = section.ref.current
     if (!el || state === 'working') return
     setPickerOpen(false)
@@ -47,15 +47,29 @@ export default function CopyImageButton({ sections, filename }: Props) {
     }
   }
 
+  const doCopyText = async (section: CopySection) => {
+    const el = section.ref.current
+    if (!el || state === 'working') return
+    setPickerOpen(false)
+    setState('working')
+    try {
+      await copyElementAsText(el)
+      setState('done')
+      setTimeout(() => setState('idle'), 1500)
+    } catch (e) {
+      alert(
+        e instanceof Error && e.message === '没有可复制的文字内容'
+          ? e.message
+          : '当前环境不支持剪贴板复制文字',
+      )
+      setState('idle')
+    }
+  }
+
   const handleClick = () => {
     if (state === 'working') return
-    const available = sections.filter((s) => s.ref.current)
-    if (available.length === 0) return
-    if (available.length === 1) {
-      void doCopy(available[0])
-    } else {
-      setPickerOpen(true)
-    }
+    if (sections.filter((s) => s.ref.current).length === 0) return
+    setPickerOpen(true)
   }
 
   return (
@@ -70,25 +84,37 @@ export default function CopyImageButton({ sections, filename }: Props) {
       </Button>
 
       <Dialog open={pickerOpen} onOpenChange={setPickerOpen}>
-        <DialogContent className="max-w-xs">
+        <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>选择要复制的模块</DialogTitle>
+            <DialogTitle>选择模块与复制格式</DialogTitle>
           </DialogHeader>
           <div className="flex flex-col gap-2">
             {sections
               .filter((s) => s.ref.current)
               .map((s) => (
-                <Button
+                <div
                   key={s.label}
-                  variant="outline"
-                  className="justify-start"
-                  onClick={() => void doCopy(s)}
+                  className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2"
                 >
-                  <ImageDown className="mr-2 h-4 w-4" />
-                  {s.label}
-                </Button>
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-700">
+                    {s.label}
+                  </span>
+                  <div className="flex shrink-0 gap-1.5">
+                    <Button variant="outline" size="sm" onClick={() => void doCopyImage(s)}>
+                      <ImageDown className="mr-1 h-3.5 w-3.5" />
+                      图片
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => void doCopyText(s)}>
+                      <ClipboardCopy className="mr-1 h-3.5 w-3.5" />
+                      文字
+                    </Button>
+                  </div>
+                </div>
               ))}
           </div>
+          <p className="text-xs text-slate-400">
+            图片：生成 PNG 复制到剪贴板；文字：复制为可选中粘贴的纯文本（含表格内输入框的值）
+          </p>
         </DialogContent>
       </Dialog>
     </>
