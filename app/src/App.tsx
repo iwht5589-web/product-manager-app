@@ -4,6 +4,7 @@ import Home from './pages/Home'
 import Submissions from './pages/Submissions'
 import ProductData from './pages/ProductData'
 import MarketSurvey from './pages/MarketSurvey'
+import AIAssistant from './pages/AIAssistant'
 
 export default function App() {
   return (
@@ -13,6 +14,7 @@ export default function App() {
         <Route path="/submissions" element={<Submissions />} />
         <Route path="/product-data" element={<ProductData />} />
         <Route path="/market-survey" element={<MarketSurvey />} />
+        <Route path="/ai-assistant" element={<AIAssistant />} />
       </Route>
     </Routes>
   )

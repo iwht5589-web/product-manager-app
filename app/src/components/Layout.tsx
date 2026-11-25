@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router'
-import { LayoutDashboard, ClipboardList, Table2, Store, HardDrive } from 'lucide-react'
+import { LayoutDashboard, ClipboardList, Table2, Store, HardDrive, Bot } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const NAV_ITEMS = [
@@ -7,6 +7,7 @@ const NAV_ITEMS = [
   { to: '/submissions', label: '商品', icon: ClipboardList, end: false },
   { to: '/product-data', label: '产品数据', icon: Table2, end: false },
   { to: '/market-survey', label: '市调', icon: Store, end: false },
+  { to: '/ai-assistant', label: 'AI 助理', icon: Bot, end: false },
 ]
 
 export default function Layout() {
