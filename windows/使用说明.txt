@@ -1,0 +1,28 @@
+﻿产品管理 App — Windows 使用说明
+==============================
+
+一、日常使用
+
+双击本文件夹里的「启动-Windows.bat」：
+- 首次运行会自动安装依赖（约 1-3 分钟）并构建
+- 启动后浏览器自动打开 http://localhost:4173
+- 关闭黑色命令行窗口即停止运行，数据不会丢失
+
+二、启动窗口里的英文提示对照
+
+- Node.js environment found = 已找到 Node.js 环境
+- First run: installing dependencies = 首次运行，正在安装依赖
+- Building = 正在构建
+- Started. Browser will open = 启动完成，浏览器即将打开
+- Node.js not found = 未检测到 Node.js，需先安装
+
+三、没有 Node.js 时
+
+打开 https://nodejs.org 下载 LTS 版安装后，再双击启动文件。
+（装有 Kimi 的电脑一般无需安装，脚本会自动借用 Kimi 自带的 Node.js）
+
+四、注意
+
+- 启动文件必须保持在项目目录内使用（它依赖同级的 app 文件夹）
+- 数据保存在本机浏览器 localStorage，换浏览器数据不互通
+- 代码更新后想生效：删除 app 文件夹里的 dist 文件夹，再双击启动
