@@ -253,15 +253,17 @@ export default function Submissions() {
                 key={s.id}
                 className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md"
               >
-                {/* 产品图片：顶部通栏展示 */}
+                {/* 产品图片：顶部通栏展示（完整显示不裁切） */}
                 {s.image ? (
-                  <img
-                    src={s.image}
-                    alt={s.name}
-                    className="h-44 w-full border-b border-slate-100 object-cover"
-                  />
+                  <div className="flex h-56 w-full items-center justify-center border-b border-slate-100 bg-slate-50 p-2">
+                    <img
+                      src={s.image}
+                      alt={s.name}
+                      className="max-h-full max-w-full object-contain"
+                    />
+                  </div>
                 ) : (
-                  <div className="flex h-44 w-full items-center justify-center border-b border-slate-100 bg-slate-100">
+                  <div className="flex h-56 w-full items-center justify-center border-b border-slate-100 bg-slate-100">
                     <Package className="h-12 w-12 text-slate-300" />
                   </div>
                 )}
