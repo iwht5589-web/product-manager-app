@@ -162,7 +162,12 @@ export default function Submissions() {
     <div>
       {/* 顶部：标题 + 操作按钮 */}
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-slate-800">商品</h2>
+        <h2 className="flex items-center gap-2.5 whitespace-nowrap text-2xl font-bold text-slate-800">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 text-white shadow-md shadow-indigo-500/25">
+            <ShoppingBag className="h-5 w-5" />
+          </span>
+          商品
+        </h2>
         <div className="flex items-center gap-2">
           <CopyImageButton
             sections={[
