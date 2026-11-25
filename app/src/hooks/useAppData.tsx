@@ -23,11 +23,12 @@ const AppDataContext = createContext<AppDataContextValue | null>(null)
 
 export function AppDataProvider({ children }: { children: ReactNode }) {
   const [submissions, setSubmissions] = useState<Submission[]>(() =>
-    // v1.3 → v1.4 迁移：补充品类/购买数量字段
+    // v1.3 → v1.4 迁移：补充品类/购买数量字段；v1.6 → v1.7 迁移：补充箱规字段
     load<Submission[]>(STORAGE_KEYS.submissions, []).map((s) => ({
       ...s,
       category: s.category ?? '',
       quantity: s.quantity ?? null,
+      boxSpec: s.boxSpec ?? null,
     })),
   )
   const [productData, setProductData] = useState<ProductData[]>(() => {

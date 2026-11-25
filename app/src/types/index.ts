@@ -14,6 +14,8 @@ export interface Submission {
   salePrice: number
   /** 购买数量（v1.4；null = 未填/旧数据） */
   quantity: number | null
+  /** 箱规：每箱多少件（v1.7 新增；null = 未填/旧数据） */
+  boxSpec: number | null
   /** 单价（必填；毛利率 = (单价 − 进价) ÷ 单价 自动生成） */
   unitPrice: number
   /** 供应商 */
