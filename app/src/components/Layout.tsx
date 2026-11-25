@@ -14,9 +14,12 @@ export default function Layout() {
     <div className="flex min-h-screen bg-slate-50">
       {/* 左侧深色导航栏（PRD §3.1） */}
       <aside className="fixed inset-y-0 left-0 z-10 flex w-56 flex-col bg-slate-900 text-slate-100">
-        <div className="border-b border-slate-700/60 px-5 py-5">
-          <h1 className="text-lg font-bold tracking-wide">产品管理</h1>
-          <p className="mt-0.5 text-xs text-slate-400">产品经理专属工具</p>
+        <div className="flex items-center gap-3 border-b border-slate-700/60 px-5 py-5">
+          <img src="/logo.svg" alt="logo" className="h-10 w-10 shrink-0 rounded-xl shadow-lg shadow-indigo-500/30" />
+          <div>
+            <h1 className="text-lg font-bold tracking-wide">产品管理</h1>
+            <p className="mt-0.5 text-xs text-slate-400">产品经理专属工具</p>
+          </div>
         </div>
         <nav className="flex-1 space-y-1 px-3 py-4">
           {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
@@ -26,9 +29,9 @@ export default function Layout() {
               end={end}
               className={({ isActive }) =>
                 cn(
-                  'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+                  'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all',
                   isActive
-                    ? 'bg-slate-100 text-slate-900'
+                    ? 'bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow-md shadow-indigo-500/25'
                     : 'text-slate-300 hover:bg-slate-800 hover:text-white',
                 )
               }
